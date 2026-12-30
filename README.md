@@ -79,7 +79,6 @@ For smoke tests, install Xvfb, xauth, and a Mesa software renderer. The smoke mo
 - `src/main.zig` — keyboard input, game loop and raylib renderer
 - `Makefile` — dependency build, binding generation, tests and run targets
 - `docs/architecture.md` — design notes and test strategy
-- `docs/article.md` — Russian article about this experiment
 - `.github/workflows/ci.yml` — tag-triggered Linux, Windows and macOS builds and smoke tests
 
 This is an original educational project, not a reproduction of any particular existing game's assets or levels. The Windows x86-64 build uses MinGW and Zig. macOS native builds target Apple Silicon and Intel; WebAssembly is not implemented.
