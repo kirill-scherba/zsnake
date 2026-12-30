@@ -45,4 +45,25 @@ smoke: build
 	mv gameplay.png docs/assets/gameplay.png
 
 clean:
-	rm -rf zig-out .zig-cache src/raylib_bindings.zig src/raylib_bindings.zig.tmp
+	rm -rf zig-out .zig-cache src/raylib_bindings.zig src/raylib_bindings.zig.tmp src/raylib_bindings_windows.zig src/raylib_bindings_windows.zig.tmp
+
+# Cross-compile the Windows version from Linux with MinGW and Zig.
+MINGW_PREFIX ?= x86_64-w64-mingw32
+WIN_RAYLIB_BUILD := .deps/raylib-windows
+WIN_RAYLIB_LIB := $(WIN_RAYLIB_BUILD)/raylib/libraylib.a
+WIN_BIN := zig-out/bin/zsnake.exe
+
+.PHONY: windows
+windows: $(WIN_BIN)
+
+$(WIN_RAYLIB_LIB): $(RAYLIB_DIR)/src/raylib.h
+	cmake -S $(RAYLIB_DIR) -B $(WIN_RAYLIB_BUILD) -DCMAKE_SYSTEM_NAME=Windows -DCMAKE_C_COMPILER=$(MINGW_PREFIX)-gcc -DCMAKE_CXX_COMPILER=$(MINGW_PREFIX)-g++ -DCMAKE_RC_COMPILER=$(MINGW_PREFIX)-windres -DBUILD_EXAMPLES=OFF -DBUILD_SHARED_LIBS=OFF -DPLATFORM=Desktop -DCMAKE_BUILD_TYPE=Release
+	cmake --build $(WIN_RAYLIB_BUILD) --parallel 2
+
+src/raylib_bindings_windows.zig: $(RAYLIB_DIR)/src/raylib.h
+	$(ZIG) translate-c -target x86_64-windows-gnu -lc -I$(RAYLIB_DIR)/src $(RAYLIB_DIR)/src/raylib.h > $@.tmp
+	mv $@.tmp $@
+
+$(WIN_BIN): src/main.zig src/game.zig src/raylib_bindings_windows.zig $(WIN_RAYLIB_LIB)
+	mkdir -p zig-out/bin
+	$(ZIG) build-exe src/main.zig -target x86_64-windows-gnu -O ReleaseSafe $(WIN_RAYLIB_LIB) -lc -lopengl32 -lgdi32 -lwinmm -luser32 -lshell32 -lole32 -ladvapi32 -femit-bin=$(WIN_BIN)

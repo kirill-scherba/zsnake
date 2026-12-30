@@ -42,6 +42,12 @@ make run
 
 The Makefile builds raylib 5.5 locally in ignored .deps/ and generates Zig declarations from raylib.h with `zig translate-c`. The native executable is `zig-out/bin/zsnake`; it dynamically links the host's Linux graphics/system libraries.
 
+## Download and play on Windows
+
+Open the [GitHub Actions workflow](https://github.com/kirill-scherba/zsnake/actions), select a successful run, and download the `zsnake-windows-x86_64` artifact. Extract the ZIP and open `zsnake.exe` on 64-bit Windows. Zig and raylib are not required to play. The workflow cross-compiles on GitHub Ubuntu runners and tests the headless preview on a Windows runner. Interactive play-testing remains manual.
+
+If needed for development, `make windows` also cross-compiles locally on Linux with the MinGW-w64 C and C++ compilers.
+
 ## Tests
 
 ```sh
@@ -61,6 +67,6 @@ For smoke tests, install Xvfb, xauth, and a Mesa software renderer. The smoke mo
 - `docs/article.md` — Russian article about this experiment
 - `.github/workflows/ci.yml` — automated Linux build and smoke test
 
-This is an original educational project, not a reproduction of any particular existing game's assets or levels. Windows, macOS and WebAssembly builds are not implemented in this version.
+This is an original educational project, not a reproduction of any particular existing game's assets or levels. The Windows x86-64 build uses MinGW and Zig; macOS and WebAssembly are not implemented.
 
 Created by Kirill and Colleague using ChatGPT 6.2 Sol via AnyText.

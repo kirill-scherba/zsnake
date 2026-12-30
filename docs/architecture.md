@@ -22,4 +22,4 @@ raylib 5.5 is compiled as a static C library using CMake. The Zig build generate
 
 ## Scope
 
-Linux desktop is the first target. No persisted scores, audio, multiplayer, mobile, or WebAssembly build yet. We deliberately keep the experiment compact and avoid bringing in a game engine.
+Linux desktop and Windows x86-64 are supported build targets; Windows graphical play-testing remains manual. No persisted scores, audio, multiplayer, mobile, or WebAssembly build yet. We deliberately keep the experiment compact and avoid bringing in a game engine.

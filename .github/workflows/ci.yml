@@ -1,4 +1,4 @@
-name: Linux build & tests
+name: Build & tests
 on:
   push:
   pull_request:
@@ -34,4 +34,45 @@ jobs:
             zig-out/bin/zsnake
             docs/assets/gameplay.png
             docs/assets/board-preview.png
+          if-no-files-found: error
+
+  windows-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+      - name: Install Windows cross compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake make mingw-w64
+      - name: Build Windows x86-64 executable
+        run: make windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zsnake-windows-x86_64
+          path: zig-out/bin/zsnake.exe
+          if-no-files-found: error
+
+  windows-check:
+    needs: windows-build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: zsnake-windows-x86_64
+          path: windows-bin
+      - name: Run CPU image preview on Windows
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force docs/assets | Out-Null
+          $env:ZSNAKE_PREVIEW = "1"
+          $p = Start-Process -FilePath "./windows-bin/zsnake.exe" -Wait -PassThru -NoNewWindow
+          if ($p.ExitCode -ne 0) { throw "zsnake returned $($p.ExitCode)" }
+          if (!(Test-Path "docs/assets/board-preview.png")) { throw "PNG preview was not created" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zsnake-windows-preview
+          path: docs/assets/board-preview.png
           if-no-files-found: error

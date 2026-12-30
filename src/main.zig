@@ -1,5 +1,5 @@
 const core = @import("game.zig");
-const c = @import("raylib_bindings.zig");
+const c = if (@import("builtin").os.tag == .windows) @import("raylib_bindings_windows.zig") else @import("raylib_bindings.zig");
 extern "c" fn getenv([*:0]const u8) ?[*:0]const u8;
 
 const cell = 28;

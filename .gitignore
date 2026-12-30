@@ -5,3 +5,5 @@ gameplay.png
 
 src/raylib_bindings.zig
 src/raylib_bindings.zig.tmp
+src/raylib_bindings_windows.zig
+src/raylib_bindings_windows.zig.tmp
