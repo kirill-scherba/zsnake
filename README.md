@@ -57,6 +57,12 @@ Open the [GitHub Actions workflow](https://github.com/kirill-scherba/zsnake/acti
 
 If needed for development, `make windows` also cross-compiles locally on Linux with the MinGW-w64 C and C++ compilers.
 
+## Download and play on macOS
+
+Choose the matching artifact from a successful tagged workflow: `zsnake-macos-arm64` for Apple Silicon (M series), or `zsnake-macos-x86_64` for Intel. Extract its `.tar.gz` archive and run `./zsnake` in Terminal from the extracted directory. The binary is ad-hoc signed, not notarized by Apple; the interactive window has not yet been manually tested. The native build targets macOS 13 or later.
+
+For local macOS development, install Xcode Command Line Tools, Zig and CMake, then use `make build` and `make run`.
+
 ## Tests
 
 ```sh
@@ -74,8 +80,8 @@ For smoke tests, install Xvfb, xauth, and a Mesa software renderer. The smoke mo
 - `Makefile` — dependency build, binding generation, tests and run targets
 - `docs/architecture.md` — design notes and test strategy
 - `docs/article.md` — Russian article about this experiment
-- `.github/workflows/ci.yml` — tag-triggered Linux and Windows builds and smoke tests
+- `.github/workflows/ci.yml` — tag-triggered Linux, Windows and macOS builds and smoke tests
 
-This is an original educational project, not a reproduction of any particular existing game's assets or levels. The Windows x86-64 build uses MinGW and Zig; macOS and WebAssembly are not implemented.
+This is an original educational project, not a reproduction of any particular existing game's assets or levels. The Windows x86-64 build uses MinGW and Zig. macOS native builds target Apple Silicon and Intel; WebAssembly is not implemented.
 
 Created by Kirill and Colleague using ChatGPT 6.2 Sol via AnyText.

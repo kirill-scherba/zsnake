@@ -6,6 +6,16 @@ RAYLIB_LIB := $(RAYLIB_BUILD)/raylib/libraylib.a
 BIN := zig-out/bin/zsnake
 LIBS := -lc -lGL -lX11 -lXrandr -lXi -lXcursor -lXinerama -ldl -lpthread -lrt -lm
 
+# Native macOS builds use the installed Xcode SDK instead of X11.
+ifeq ($(shell uname -s),Darwin)
+MAC_SDK := $(shell xcrun --sdk macosx --show-sdk-path)
+MAC_ARCH := $(if $(filter arm64,$(shell uname -m)),aarch64,x86_64)
+MAC_MIN := 13.0
+NATIVE_FLAGS := -target $(MAC_ARCH)-macos.$(MAC_MIN) --sysroot "$(MAC_SDK)"
+NATIVE_CMAKE_FLAGS := -DCMAKE_OSX_DEPLOYMENT_TARGET=$(MAC_MIN) -DCMAKE_OSX_SYSROOT="$(MAC_SDK)"
+LIBS := -lc -lobjc -L"$(MAC_SDK)/usr/lib" -F"$(MAC_SDK)/System/Library/Frameworks" -framework Cocoa -framework IOKit -framework CoreVideo -framework OpenGL -framework CoreAudio -framework AudioToolbox -framework CoreFoundation -framework CoreGraphics -framework QuartzCore
+endif
+
 .PHONY: all build test run preview smoke clean
 all: build
 build: $(BIN)
@@ -15,16 +25,16 @@ $(RAYLIB_DIR)/src/raylib.h:
 	git clone --depth 1 --branch $(RAYLIB_TAG) https://github.com/raysan5/raylib.git $(RAYLIB_DIR)
 
 $(RAYLIB_LIB): $(RAYLIB_DIR)/src/raylib.h
-	cmake -S $(RAYLIB_DIR) -B $(RAYLIB_BUILD) -DBUILD_EXAMPLES=OFF -DBUILD_SHARED_LIBS=OFF -DPLATFORM=Desktop -DCMAKE_BUILD_TYPE=Release
+	cmake -S $(RAYLIB_DIR) -B $(RAYLIB_BUILD) $(NATIVE_CMAKE_FLAGS) -DBUILD_EXAMPLES=OFF -DBUILD_SHARED_LIBS=OFF -DPLATFORM=Desktop -DCMAKE_BUILD_TYPE=Release
 	cmake --build $(RAYLIB_BUILD) --parallel 2
 
 src/raylib_bindings.zig: $(RAYLIB_DIR)/src/raylib.h
-	$(ZIG) translate-c -lc -I$(RAYLIB_DIR)/src $(RAYLIB_DIR)/src/raylib.h > $@.tmp
+	$(ZIG) translate-c $(NATIVE_FLAGS) -lc -I$(RAYLIB_DIR)/src $(RAYLIB_DIR)/src/raylib.h > $@.tmp
 	mv $@.tmp $@
 
 $(BIN): src/main.zig src/game.zig src/raylib_bindings.zig $(RAYLIB_LIB)
 	mkdir -p zig-out/bin
-	$(ZIG) build-exe src/main.zig -O ReleaseSafe -I$(RAYLIB_DIR)/src $(RAYLIB_LIB) $(LIBS) -femit-bin=$(BIN)
+	$(ZIG) build-exe src/main.zig $(NATIVE_FLAGS) -O ReleaseSafe -I$(RAYLIB_DIR)/src $(RAYLIB_LIB) $(LIBS) -femit-bin=$(BIN)
 
 test:
 	$(ZIG) test src/game.zig

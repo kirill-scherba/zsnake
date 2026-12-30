@@ -76,3 +76,37 @@ jobs:
           name: zsnake-windows-preview
           path: docs/assets/board-preview.png
           if-no-files-found: error
+
+  macos-build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+      - name: Unit tests
+        run: make test
+      - name: Native macOS build
+        run: |
+          make build
+          file zig-out/bin/zsnake
+          codesign --force --sign - zig-out/bin/zsnake
+      - name: Headless image preview
+        run: make preview
+      - name: Pack executable with its Unix permissions
+        run: tar -czf zsnake-macos-${{ matrix.arch }}.tar.gz -C zig-out/bin zsnake
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zsnake-macos-${{ matrix.arch }}
+          path: |
+            zsnake-macos-${{ matrix.arch }}.tar.gz
+            docs/assets/board-preview.png
+          if-no-files-found: error
