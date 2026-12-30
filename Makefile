@@ -14,7 +14,8 @@ MAC_MIN := 13.0
 NATIVE_TARGET := -target $(MAC_ARCH)-macos.$(MAC_MIN)
 NATIVE_FLAGS := $(NATIVE_TARGET) --sysroot "$(MAC_SDK)"
 NATIVE_CMAKE_FLAGS := -DCMAKE_OSX_DEPLOYMENT_TARGET=$(MAC_MIN) -DCMAKE_OSX_SYSROOT="$(MAC_SDK)"
-LIBS := -lc -lobjc -L"$(MAC_SDK)/usr/lib" -F"$(MAC_SDK)/System/Library/Frameworks" -framework Cocoa -framework IOKit -framework CoreVideo -framework OpenGL -framework CoreAudio -framework AudioToolbox -framework CoreFoundation -framework CoreGraphics -framework QuartzCore
+# Zig prefixes absolute library/framework paths with --sysroot itself.
+LIBS := -lc -lobjc -L/usr/lib -F/System/Library/Frameworks -framework Cocoa -framework IOKit -framework CoreVideo -framework OpenGL -framework CoreAudio -framework AudioToolbox -framework CoreFoundation -framework CoreGraphics -framework QuartzCore
 endif
 
 .PHONY: all build test run preview smoke clean
@@ -33,7 +34,7 @@ src/raylib_bindings.zig: $(RAYLIB_DIR)/src/raylib.h
 	$(ZIG) translate-c $(NATIVE_FLAGS) -lc -I$(RAYLIB_DIR)/src $(RAYLIB_DIR)/src/raylib.h > $@.tmp
 	mv $@.tmp $@
 
-$(BIN): src/main.zig src/game.zig src/raylib_bindings.zig $(RAYLIB_LIB)
+$(BIN): Makefile src/main.zig src/game.zig src/raylib_bindings.zig $(RAYLIB_LIB)
 	mkdir -p zig-out/bin
 	$(ZIG) build-exe $(NATIVE_FLAGS) -O ReleaseSafe $(RAYLIB_LIB) $(LIBS) -femit-bin=$(BIN) --dep raylib -Mroot=src/main.zig $(NATIVE_TARGET) -O ReleaseSafe -Mraylib=src/raylib_bindings.zig
 
@@ -75,6 +76,6 @@ src/raylib_bindings_windows.zig: $(RAYLIB_DIR)/src/raylib.h
 	$(ZIG) translate-c -target x86_64-windows-gnu -lc -I$(RAYLIB_DIR)/src $(RAYLIB_DIR)/src/raylib.h > $@.tmp
 	mv $@.tmp $@
 
-$(WIN_BIN): src/main.zig src/game.zig src/raylib_bindings_windows.zig $(WIN_RAYLIB_LIB)
+$(WIN_BIN): Makefile src/main.zig src/game.zig src/raylib_bindings_windows.zig $(WIN_RAYLIB_LIB)
 	mkdir -p zig-out/bin
-	$(ZIG) build-exe -target x86_64-windows-gnu -O ReleaseSafe $(WIN_RAYLIB_LIB) -lc -lopengl32 -lgdi32 -lwinmm -luser32 -lshell32 -lole32 -ladvapi32 -femit-bin=$(WIN_BIN) --dep raylib -Mroot=src/main.zig -target x86_64-windows-gnu -O ReleaseSafe -Mraylib=src/raylib_bindings_windows.zig
+	$(ZIG) build-exe -target x86_64-windows-gnu --subsystem windows -O ReleaseSafe $(WIN_RAYLIB_LIB) -lc -lopengl32 -lgdi32 -lwinmm -luser32 -lshell32 -lole32 -ladvapi32 -femit-bin=$(WIN_BIN) --dep raylib -Mroot=src/main.zig -target x86_64-windows-gnu -O ReleaseSafe -Mraylib=src/raylib_bindings_windows.zig

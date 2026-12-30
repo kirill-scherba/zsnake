@@ -53,7 +53,7 @@ git push origin v0.1.0
 
 ## Download and play on Windows
 
-Open the [GitHub Actions workflow](https://github.com/kirill-scherba/zsnake/actions), select a successful run, and download the `zsnake-windows-x86_64` artifact. Extract the ZIP and open `zsnake.exe` on 64-bit Windows. Zig and raylib are not required to play. The workflow cross-compiles on GitHub Ubuntu runners and tests the headless preview on a Windows runner. Interactive play-testing remains manual.
+Open the [GitHub Actions workflow](https://github.com/kirill-scherba/zsnake/actions), select a successful run, and download the `zsnake-windows-x86_64` artifact. Extract the ZIP and open `zsnake.exe` on 64-bit Windows. The executable uses the Windows GUI subsystem, so it does not open a separate console window. Zig and raylib are not required to play. The workflow cross-compiles on GitHub Ubuntu runners and tests the headless preview on a Windows runner. Interactive play-testing remains manual.
 
 If needed for development, `make windows` also cross-compiles locally on Linux with the MinGW-w64 C and C++ compilers.
 
