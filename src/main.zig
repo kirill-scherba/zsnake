@@ -1,5 +1,6 @@
 const core = @import("game.zig");
-const c = if (@import("builtin").os.tag == .windows) @import("raylib_bindings_windows.zig") else @import("raylib_bindings.zig");
+// The build supplies the generated bindings for this target as a named module.
+const c = @import("raylib");
 extern "c" fn getenv([*:0]const u8) ?[*:0]const u8;
 
 const cell = 28;
