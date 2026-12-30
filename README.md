@@ -42,6 +42,15 @@ make run
 
 The Makefile builds raylib 5.5 locally in ignored .deps/ and generates Zig declarations from raylib.h with `zig translate-c`. The native executable is `zig-out/bin/zsnake`; it dynamically links the host's Linux graphics/system libraries.
 
+## Release builds
+
+GitHub Actions runs only when a version tag matching `v*` is pushed, not on ordinary commits or pull requests. For example:
+
+```sh
+git tag -a v0.1.0 -m "zsnake v0.1.0"
+git push origin v0.1.0
+```
+
 ## Download and play on Windows
 
 Open the [GitHub Actions workflow](https://github.com/kirill-scherba/zsnake/actions), select a successful run, and download the `zsnake-windows-x86_64` artifact. Extract the ZIP and open `zsnake.exe` on 64-bit Windows. Zig and raylib are not required to play. The workflow cross-compiles on GitHub Ubuntu runners and tests the headless preview on a Windows runner. Interactive play-testing remains manual.
@@ -65,7 +74,7 @@ For smoke tests, install Xvfb, xauth, and a Mesa software renderer. The smoke mo
 - `Makefile` — dependency build, binding generation, tests and run targets
 - `docs/architecture.md` — design notes and test strategy
 - `docs/article.md` — Russian article about this experiment
-- `.github/workflows/ci.yml` — automated Linux build and smoke test
+- `.github/workflows/ci.yml` — tag-triggered Linux and Windows builds and smoke tests
 
 This is an original educational project, not a reproduction of any particular existing game's assets or levels. The Windows x86-64 build uses MinGW and Zig; macOS and WebAssembly are not implemented.
 
