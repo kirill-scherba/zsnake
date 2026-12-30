@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="340" viewBox="0 0 960 340">
+<rect width="960" height="340" rx="20" fill="#0c131c"/>
+<g font-family="system-ui, sans-serif">
+<text x="35" y="46" font-size="27" font-weight="700" fill="#50e4a3">zsnake / architecture</text>
+<rect x="35" y="83" width="280" height="155" rx="12" fill="#15212d" stroke="#50e4a3"/>
+<text x="55" y="115" font-size="20" font-weight="700" fill="#50e4a3">Zig game core</text>
+<text x="55" y="150" font-size="16" fill="#e2efef">Board, snake, food, score</text>
+<text x="55" y="178" font-size="16" fill="#e2efef">Fixed-size state + seeded RNG</text>
+<text x="55" y="207" font-size="16" fill="#84a0ad">No GUI dependencies</text>
+<rect x="365" y="83" width="260" height="155" rx="12" fill="#15212d" stroke="#84a0ad"/>
+<text x="385" y="115" font-size="20" font-weight="700" fill="#e2efef">Zig frontend</text>
+<text x="385" y="150" font-size="16" fill="#e2efef">Keyboard + tick accumulator</text>
+<text x="385" y="178" font-size="16" fill="#e2efef">Read-only rendering</text>
+<text x="385" y="207" font-size="16" fill="#84a0ad">Generated C bindings</text>
+<rect x="675" y="83" width="250" height="155" rx="12" fill="#15212d" stroke="#ffb059"/>
+<text x="695" y="115" font-size="20" font-weight="700" fill="#ffb059">raylib 5.5</text>
+<text x="695" y="150" font-size="16" fill="#e2efef">Window + OpenGL</text>
+<text x="695" y="178" font-size="16" fill="#e2efef">Linux / X11</text>
+<text x="695" y="207" font-size="16" fill="#84a0ad">Xvfb for CI</text>
+<path d="M315 160h50m-10 -7 10 7-10 7M625 160h50m-10 -7 10 7-10 7" fill="none" stroke="#84a0ad" stroke-width="2"/>
+<path d="M175 238v30M800 238v30" stroke="#84a0ad" stroke-width="2"/>
+<rect x="35" y="268" width="280" height="40" rx="8" fill="#17382e"/><text x="175" y="293" font-size="15" text-anchor="middle" fill="#50e4a3">make test · headless unit tests</text>
+<rect x="675" y="268" width="250" height="40" rx="8" fill="#3c3028"/><text x="800" y="293" font-size="15" text-anchor="middle" fill="#ffb059">make smoke · real frames</text>
+</g></svg>

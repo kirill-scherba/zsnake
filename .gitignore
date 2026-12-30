@@ -1,0 +1,7 @@
+.deps/
+.zig-cache/
+zig-out/
+gameplay.png
+
+src/raylib_bindings.zig
+src/raylib_bindings.zig.tmp
