@@ -44,22 +44,33 @@ The Makefile builds raylib 5.5 locally in ignored .deps/ and generates Zig decla
 
 ## Release builds
 
-GitHub Actions runs only when a version tag matching `v*` is pushed, not on ordinary commits or pull requests. For example:
+GitHub Actions runs only when a version tag matching `v*` is pushed, not on ordinary commits or pull requests. After all four platform builds and their configured checks succeed, the workflow creates a GitHub Release with the binaries and SHA-256 checksums. For example:
 
 ```sh
 git tag -a v0.1.0 -m "zsnake v0.1.0"
 git push origin v0.1.0
 ```
 
+## Download
+
+Get the latest binaries from [GitHub Releases](https://github.com/kirill-scherba/zsnake/releases/latest). Choose the file for your platform:
+
+- Linux x86-64: `zsnake-linux-x86_64.tar.gz`
+- Windows x86-64: `zsnake-windows-x86_64.exe`
+- macOS Apple Silicon: `zsnake-macos-arm64.tar.gz`
+- macOS Intel: `zsnake-macos-x86_64.tar.gz`
+
+Linux and macOS: extract the archive and run `./zsnake` from the extracted directory. The Linux executable needs the compatible system libraries for OpenGL and X11.
+
 ## Download and play on Windows
 
-Open the [GitHub Actions workflow](https://github.com/kirill-scherba/zsnake/actions), select a successful run, and download the `zsnake-windows-x86_64` artifact. Extract the ZIP and open `zsnake.exe` on 64-bit Windows. The executable uses the Windows GUI subsystem, so it does not open a separate console window. Zig and raylib are not required to play. The workflow cross-compiles on GitHub Ubuntu runners and tests the headless preview on a Windows runner. Interactive play-testing remains manual.
+Download `zsnake-windows-x86_64.exe` from GitHub Releases and open it directly on 64-bit Windows. The executable uses the Windows GUI subsystem, so it does not open a separate console window. Zig and raylib are not required to play. The workflow cross-compiles on GitHub Ubuntu runners and tests the headless preview on a Windows runner. Interactive play-testing remains manual.
 
 If needed for development, `make windows` also cross-compiles locally on Linux with the MinGW-w64 C and C++ compilers.
 
 ## Download and play on macOS
 
-Choose the matching artifact from a successful tagged workflow: `zsnake-macos-arm64` for Apple Silicon (M series), or `zsnake-macos-x86_64` for Intel. Extract its `.tar.gz` archive and run `./zsnake` in Terminal from the extracted directory. The binary is ad-hoc signed, not notarized by Apple; the interactive window has not yet been manually tested. The native build targets macOS 13 or later.
+Choose the matching archive from GitHub Releases: `zsnake-macos-arm64.tar.gz` for Apple Silicon (M series), or `zsnake-macos-x86_64.tar.gz` for Intel. Extract its `.tar.gz` archive and run `./zsnake` in Terminal from the extracted directory. The binary is ad-hoc signed, not notarized by Apple; the interactive window has not yet been manually tested. The native build targets macOS 13 or later.
 
 For local macOS development, install Xcode Command Line Tools, Zig and CMake, then use `make build` and `make run`.
 

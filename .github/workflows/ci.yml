@@ -110,3 +110,39 @@ jobs:
             zsnake-macos-${{ matrix.arch }}.tar.gz
             docs/assets/board-preview.png
           if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: [linux, windows-build, windows-check, macos-build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Prepare downloadable release assets
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          # Artifact downloads do not preserve executable permissions.
+          chmod +x artifacts/zsnake-linux-x86_64/zig-out/bin/zsnake
+          tar -czf release-assets/zsnake-linux-x86_64.tar.gz -C artifacts/zsnake-linux-x86_64/zig-out/bin zsnake
+          cp artifacts/zsnake-windows-x86_64/zsnake.exe release-assets/zsnake-windows-x86_64.exe
+          cp artifacts/zsnake-macos-arm64/zsnake-macos-arm64.tar.gz release-assets/
+          cp artifacts/zsnake-macos-x86_64/zsnake-macos-x86_64.tar.gz release-assets/
+          cd release-assets
+          for asset in zsnake-linux-x86_64.tar.gz zsnake-windows-x86_64.exe zsnake-macos-arm64.tar.gz zsnake-macos-x86_64.tar.gz; do
+            test -s "$asset"
+          done
+          sha256sum zsnake-* > SHA256SUMS
+      - name: Publish version release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; not overwriting published assets."
+          else
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "zsnake $GITHUB_REF_NAME" release-assets/*
+          fi
